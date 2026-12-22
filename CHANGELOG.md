@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.16.1 (2026-12-22)
 
 - The updater built into the app is now Sparkle 2.11.0, which includes security fixes.
 
