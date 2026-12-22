@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The updater built into the app is now Sparkle 2.11.0, which includes security fixes.
+
 ## 0.16.0 (2026-11-24)
 
 - `doctor` now reads the login overrides from the `env` block of `~/.claude/settings.json` as well as the shell, since a terminal session applies that block over the shell's values. With `CLAUDE_CONFIG_DIR` set it reads that folder's `settings.json`, for `apiKeyHelper` too. It also reports an `ANTHROPIC_BASE_URL`, which sends requests to a gateway and leaves the terminal login as the credential.
