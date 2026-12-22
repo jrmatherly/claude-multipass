@@ -1870,7 +1870,7 @@ hs_background() {
   disown "$hs_last"
   hs_pids="$hs_pids $hs_last"
 }
-hs_stopped() { ps -o state= -p "$1" 2> /dev/null | grep -q '^T' && echo yes || echo no; }
+hs_stopped() { [[ $(ps -o state= -p "$1" 2> /dev/null) == T* ]] && echo yes || echo no; }
 hs_end() {
   [[ -z $hs_pids ]] || kill -9 $hs_pids 2> /dev/null || true
   hs_pids=''

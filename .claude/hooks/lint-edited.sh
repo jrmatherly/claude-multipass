@@ -66,10 +66,11 @@ esac
 # .claude/hooks/*.sh, raycast/*.sh, scripts/*.sh) plus top-level bin/ files with a bash/sh
 # shebang, which covers bin/claude-multipass
 gated=false
+shebang='^#!(/bin/(ba)?sh|/usr/bin/env (ba)?sh)$'
 if [[ $rel =~ ^(test|\.claude/hooks|raycast|scripts)/[^/]+\.sh$ ]]; then
   gated=true
 elif [[ $rel =~ ^bin/[^/]+$ ]] \
-  && head -n 1 "$rel" | grep -Eq '^#!(/bin/(ba)?sh|/usr/bin/env (ba)?sh)$'; then
+  && [[ $(head -n 1 "$rel") =~ $shebang ]]; then
   gated=true
 fi
 if [ "$gated" = true ]; then

@@ -30,6 +30,14 @@ llm-router released v9.0.0 after the review. Read in its source at tag `v9.0.0` 
 11. **read.** The `$HOME` case of finding 4 is fixed. `writeClaudeCodeAutoCompactWindowsCache` returns before the write when `isClaudeCodeAccountFile` says the file is `.claude.json` in the home folder, with symlinks and letter case resolved (`packages/core/src/profiles/service.ts:2412`, `packages/core/src/agents/claude-code/environment.ts:55`).
 12. **read.** Finding 9 has a third auth mode beside the helper and WIF modes. In `claude-login` mode LLMR writes its gateway key into `ANTHROPIC_CUSTOM_HEADERS` (header `x-llmr-api-key`) and removes its own `apiKeyHelper` (`service.ts:2895`, `:1599`). `doctor` reported nothing for a System default profile in this mode until it learned to read `ANTHROPIC_BASE_URL` and the `env` block of `~/.claude/settings.json` (2026-11-24). A shared-home profile keeps its gateway env in the generated `--settings` file, which `doctor` does not read.
 
+### llm-router v10.0.0 (2026-12-06)
+
+Read in its source at tag `v10.0.0` on 2026-12-22, against v9.0.0. Nothing below was run with multipass.
+
+13. **read.** Finding 6 still holds. `llmr <profile> app` launches with `open -W -n` and the same `--user-data-dir`, waits 500 ms for a spawn error and returns (`packages/cli/src/cli.ts:222`). The 12 s wait for a Desktop process is in `openClaudeAppProfile` (`packages/core/src/profiles/launch-service.ts:399`), which the LLMR app and its web page use. The CLI does not use it for a Claude profile. Before the launch, v10.0.0 can wait up to 10 s for a running gateway to accept the profile's key (`launch-service.ts:479`), so `llmr <profile> app` can itself take longer than in v9.0.0. Multipass's own 10 s starts only after it returns.
+14. **read.** Findings 10 to 12 still hold. The `claude-code` provider stores nothing, the gateway key still travels in `ANTHROPIC_CUSTOM_HEADERS`, and the default port and `/health` route are unchanged. `isClaudeCodeAccountFile` now also counts any `.claude.json` that is a symlink (`packages/core/src/agents/claude-code/environment.ts:55`). New in v10.0.0: switching a profile off puts back or deletes `autoCompactWindowsCache` in that profile's own `.claude.json`, only while the value is still the one LLMR wrote, and never in the account file (`packages/core/src/profiles/service.ts:2729`).
+15. **ran.** Jason's Mac has `llmr` 10.0.0 and Claude Code 2.1.355 (2026-12-22), so finding 8's 7.2.0 is history. Test 8 needs a VM snapshot with 7.2.0 made for it.
+
 ## Before the first test
 
 Unknown today, so settle each on the VM before running anything:
@@ -50,9 +58,9 @@ Each test names the claim it settles, the steps, and what pass and fail look lik
 
 ### 1. A switch away ends LLM Router's Desktop
 
-Settles the comment at `bin/claude-multipass:2086`, the help text for `save --llmr` and the last lines of the Claude-3p paragraph in `docs/claude-multipass.md`, which all say this is "not yet checked against a real llmr launch".
+Settles the comment at `bin/claude-multipass:2148`, the help text for `save --llmr` and the last lines of the Claude-3p paragraph in `docs/claude-multipass.md`, which all say this is "not yet checked against a real llmr launch".
 
-- [ ] `claude-multipass switch router`. Expect `Switched to router (terminal: run llmr <llmr-profile>)` within 10 s.
+- [ ] `claude-multipass switch router`. Expect `Switched to router (terminal: run llmr <llmr-profile>)` within 10 s of `llmr` returning.
 - [ ] `pgrep -axfl Claude`. Expect one process whose arguments hold `--user-data-dir=` and `/claude-app-user-data/`. Note the process name: the quit depends on it being exactly `Claude`.
 - [ ] `claude-multipass current` prints `router`. `cat ~/.config/claude-multipass/active-llmr` prints `router`.
 - [ ] `claude-multipass switch A`.
@@ -60,7 +68,7 @@ Settles the comment at `bin/claude-multipass:2086`, the help text for `save --ll
 
 ### 2. The 10 s wait is long enough
 
-Settles `llmr_wait_up` (`bin/claude-multipass:1086`).
+Settles `llmr_wait_up` (`bin/claude-multipass:1133`).
 
 - [ ] From a cold start (Desktop not running, after a VM reboot), time `claude-multipass switch router`. Pass: it succeeds. Record the seconds between `Launching Claude through LLMR profile` and `Switched to`. A failure with `did not start through llmr ... within 10 s` on a healthy launch means the wait is too short.
 
@@ -87,7 +95,7 @@ Settles what finding 10 implies: after a switch from A to B, the traffic of a Sy
 
 ### 6. Claude Code and `autoCompactWindowsCache`
 
-Settles whether llm-router's planned restore can delete the key safely.
+Settles whether the restore llm-router ships since v10.0.0 deletes the key safely (finding 14).
 
 - [ ] In a throwaway `CLAUDE_CONFIG_DIR`, run `claude` once, then `jq 'has("autoCompactWindowsCache")' "$CLAUDE_CONFIG_DIR/.claude.json"`.
 - [ ] Delete the key with `jq 'del(.autoCompactWindowsCache)'`, run `claude` again, and read the key again.
