@@ -14,20 +14,20 @@
 
 - pnpm 12.29.0, prettier 3.10.3, `actions/setup-node` v7.2.0 at `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, Sparkle 2.11.0 at `bef2743ccad93e1c04e70c44cd80252d90d2637f`.
 - `package.json` keeps `"version": "0.16.0"`. This is not a release.
-- The Renovate PRs stay open until the merge. Renovate closes them itself, as it did for PRs 85 and 86.
+- The Renovate PRs stay open until the merge. Renovate should then close them itself, as it did for PR 86.
 - Merging is Jason's call.
 
 ## Review focus
 
 - A lockfile that two PRs edit: `pnpm install --frozen-lockfile` accepts it.
-- A Sparkle that changed its bundle layout: the app still builds, signs and passes `codesign --verify --deep --strict`. The PR gate does not build the bundle, so Task 2 does.
+- A Sparkle that changed its bundle layout: the app still builds, signs and passes `codesign --verify --deep --strict`. CI builds the bundle on every PR but leaves it unsigned, so Task 2 signs and verifies it.
 - A feed without the new `sparkle:bundleIdentifier` element: Sparkle 2.11.0 rejects it only when `SURequireFeedBundleIdentifier` is set, and `app/Info.plist.in` must not set it.
 
 ## Task 1: Apply the four changes
 
 **Files:** `package.json`, `pnpm-lock.yaml`, `.github/workflows/check.yml`, `.github/workflows/release.yml`, `app/Package.swift`, `app/Package.resolved`.
 
-- [x] **Step 1:** `git switch -c deps-2026-12 shellcheck-0-12`, then `git rebase --onto origin/main` once PR 99 is merged.
+- [x] **Step 1:** `git switch -c deps-2026-12 shellcheck-0-12`. After the commit, once PR 99 is merged, `git rebase --onto origin/main 7b49e56 deps-2026-12`, where `7b49e56` is the PR 99 commit the branch started from.
 - [x] **Step 2:** `git cherry-pick -n` the heads of `origin/renovate/pnpm-12.x`, `prettier-3.x-lockfile`, `actions-setup-node-7.x` and `sparkle-project-sparkle-2.x`. Expected: no conflict.
 - [x] **Step 3:** `pnpm install --frozen-lockfile`. Expected: exit 0, and `node_modules/.bin/prettier --version` prints `3.10.3`.
 - [x] **Step 4:** for each Renovate branch, `git diff <branch> -- <its files>` shows only lines another of the PRs changed.
