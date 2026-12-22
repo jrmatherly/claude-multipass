@@ -97,7 +97,7 @@ for hook_check in .claude/hooks/test-*.sh; do
 done
 # Every bin/ file has a comment on line 2
 for file in bin/*; do
-  sed -n 2p "$file" | grep -q '^#' || {
+  [[ $(sed -n 2p "$file") == '#'* ]] || {
     echo "check: no header comment on line 2 of $file" >&2
     exit 1
   }
