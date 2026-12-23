@@ -2,7 +2,7 @@
 
 **Goal:** run the live checks that the 2026-11-22 alignment review between claude-multipass and llm-router could not close by reading source, and record each result here.
 
-**Status:** not started. Jason deferred the VM run on 2026-11-22. No step below has been run by anyone.
+**Status:** skipped by Jason on 2026-12-22, after a deferral on 2026-11-22. No step below has been run by anyone, so the claims they would settle stay unverified. Do not raise these tests again unless Jason does. The VM had none of the four tools installed that day.
 
 **Where:** the UTM throwaway (disposable) macOS VM. Never on Jason's Mac. These tests quit Desktop, rewrite a login and edit a Claude home.
 
