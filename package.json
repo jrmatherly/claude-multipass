@@ -1,7 +1,7 @@
 {
   "name": "claude-multipass",
   "version": "0.16.1",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.30.1",
   "description": "Switch the Claude Desktop app between saved claude.ai accounts.",
   "private": true,
   "engines": {
